@@ -52,6 +52,7 @@ export type State = {
   letters: string[];
   trace: string[];
   charterRevision?: string;
+  charter?: Charter;
   permits?: string[];
   repeatInfo?: {
     earlierIndex: number;
@@ -124,9 +125,12 @@ export function decide(
   before: State,
   c: Command,
   actor: string,
-  activeCharter: Charter = charter,
+  currentCharter: Charter = charter,
 ): State {
   validateActionPayload(c);
+  // A hearing uses the charter pinned at opening; only "open" reads the current one.
+  const activeCharter: Charter =
+    c.action === "open" ? currentCharter : (before.charter ?? currentCharter);
   const expectedActor =
     c.action === "seal"
       ? "inspector"
@@ -155,6 +159,7 @@ export function decide(
     s.trace = [keyFor(a, activeCharter.letters)];
     s.phase = "Active";
     s.charterRevision = charterHash(activeCharter);
+    s.charter = structuredClone(activeCharter);
     s.permits = [];
   } else if (c.action === "deliver" && s.phase === "Active") {
     if (
@@ -168,7 +173,9 @@ export function decide(
   } else if (c.action === "seal" && s.phase === "Active") {
     const hasEnabled =
       enabled(s.letters, rules, activeCharter.letters).length > 0;
-    const isRepeat = new Set(s.trace).size < s.trace.length;
+    // Repeat means the CURRENT word already appeared earlier in this trace.
+    const isRepeat =
+      s.trace.indexOf(s.trace[s.trace.length - 1]) < s.trace.length - 1;
     if (hasEnabled && !isRepeat) {
       throw new ConflictException("Hearing still active");
     }
@@ -192,7 +199,8 @@ export function decide(
   return s;
 }
 
-export function view(s: State, activeCharter: Charter = charter) {
+export function view(s: State, currentCharter: Charter = charter) {
+  const activeCharter = s.charter ?? currentCharter;
   const rules = compileForCharter(activeCharter, s.permits ?? []);
   return {
     ...s,

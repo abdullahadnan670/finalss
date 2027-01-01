@@ -631,3 +631,45 @@ test("38 reconciliation and logout revocation", async () => {
     assert.equal(afterLogout.status, 401);
   });
 });
+
+test("39 seal requires CURRENT word to repeat, and hearing keeps pinned charter", () => {
+  let s = decide(
+    opening(),
+    { key: "a", action: "open", version: 0, start: 1 },
+    "clerk",
+    mirror,
+  );
+  assert.ok(s.charter && s.charter.title === mirror.title);
+  s = decide(
+    s,
+    { key: "b", action: "deliver", version: s.version, letter: "ACK" },
+    "clerk",
+    quay,
+  );
+  s = decide(
+    s,
+    { key: "c", action: "deliver", version: s.version, letter: "NOTICE" },
+    "clerk",
+    quay,
+  );
+  s = decide(
+    s,
+    { key: "d", action: "deliver", version: s.version, letter: "ACK" },
+    "clerk",
+    quay,
+  );
+  s = decide(
+    s,
+    { key: "e", action: "deliver", version: s.version, letter: "NOTICE" },
+    "clerk",
+    quay,
+  );
+  const sealed = decide(
+    s,
+    { key: "f", action: "seal", version: s.version },
+    "inspector",
+    quay,
+  );
+  assert.equal(sealed.phase, "Sealed");
+  assert.equal(sealed.repeatInfo.earlierIndex, 0);
+});

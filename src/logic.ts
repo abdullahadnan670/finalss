@@ -1608,3 +1608,6 @@ export function planForCharter(c: Charter = charter) {
 export function plan() {
   return planForCharter(charter).topQualifying;
 }
+
+// Validate the startup charter so an invalid CHARTER_FILE fails fast with a diagnostic.
+validateCharter(charter);

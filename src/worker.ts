@@ -28,8 +28,11 @@ export async function processDispatchItem(uid: string, workerId: string) {
       worker: workerId,
       ...reportForCharter(
         event.snapshot.letters,
-        compileForCharter(charter, event.snapshot.permits ?? []),
-        charter,
+        compileForCharter(
+          event.snapshot.charter ?? charter,
+          event.snapshot.permits ?? [],
+        ),
+        event.snapshot.charter ?? charter,
       ),
     };
 
