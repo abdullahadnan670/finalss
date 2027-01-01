@@ -9,58 +9,58 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
 4 0 obj
-<< /Length 4291 >>
+<< /Length 4314 >>
 stream
 BT
 /F1 10 Tf
 1 0 0 1 50 740 Tm (POSTMARK: The Letter Nobody Wrote - Final Exam Report \(CS 301 L\)) Tj
 1 0 0 1 50 726 Tm (================================================================) Tj
 1 0 0 1 50 712 Tm () Tj
-1 0 0 1 50 698 Tm (1. OVERVIEW) Tj
-1 0 0 1 50 684 Tm (Implemented the full-stack Office of Tomorrow \(Postmark\) application across) Tj
-1 0 0 1 50 670 Tm (Parts A, B, C, and prepared the Part D Appeal & Prediction workflow.) Tj
-1 0 0 1 50 656 Tm () Tj
-1 0 0 1 50 642 Tm (2. PART A: THE LAW OF CORRESPONDENCE \(40 MARKS\)) Tj
-1 0 0 1 50 628 Tm (- Charter Parser & Diagnostics \(src/logic.ts\): Validates 2-12 letters \(reserving) Tj
-1 0 0 1 50 614 Tm (  TRUE\), up to 24 rules, 1-4 starts, 0-8 permits. Reports rule number & col pos.) Tj
-1 0 0 1 50 600 Tm (- Canonical Export: canonicalizeCharter\(\) sorts rule & permit IDs in ASCII order) Tj
-1 0 0 1 50 586 Tm (  while preserving declared letter order.) Tj
-1 0 0 1 50 572 Tm (- Dependency Graph & SCCs: buildDependencyGraph\(\) computes Tarjan's SCCs) Tj
-1 0 0 1 50 558 Tm (  including singleton self-loops, with source locations on every edge.) Tj
-1 0 0 1 50 544 Tm (- Two Kinds of Truth: catalogueForCharter\(\) + origin\(\) + classifyTruth\(\) separate) Tj
-1 0 0 1 50 530 Tm (  Captain's fixed registers from Printer's grounded derivations.) Tj
-1 0 0 1 50 516 Tm (  * data/quay.json: Unique grounded \(2 fixed: 10000010, 11101101; 1 grounded\).) Tj
-1 0 0 1 50 502 Tm (  * data/mirror.json: No fixed register \(0 fixed, 0 grounded\).) Tj
-1 0 0 1 50 488 Tm (- Minimum Supports & Circular Sets: minimumSupport\(\) and minimumCircularSet\(\)) Tj
-1 0 0 1 50 474 Tm (  compute exact minimal witnesses with ASCII tie-breaking.) Tj
-1 0 0 1 50 460 Tm (- Independent Reader \(src/checker.ts, scripts/checker.cjs\): Standalone process) Tj
-1 0 0 1 50 446 Tm (  verifying support and circular claims without importing src/logic.ts.) Tj
-1 0 0 1 50 432 Tm (- Order of Delivery & Mayor's Sealed Pouch: exploreForCharter\(\) computes) Tj
-1 0 0 1 50 418 Tm (  exhaustive state graphs, termination ranks, and shortest witnesses \(breach,) Tj
-1 0 0 1 50 404 Tm (  unacceptable terminal, cycle\). planForCharter\(\) finds optimal permit sets) Tj
-1 0 0 1 50 390 Tm (  under single-permit loss with competitor bounds and runtime/memory metrics.) Tj
-1 0 0 1 50 376 Tm () Tj
-1 0 0 1 50 362 Tm (3. PART B: THE PUBLIC HEARING & DISCONNECTED DESKS \(35 MARKS\)) Tj
-1 0 0 1 50 348 Tm (- Hearing Service \(src/hearing.ts\): Enforces clerk/inspector/judge roles, pins) Tj
-1 0 0 1 50 334 Tm (  charterRevision & permits at opening, seals on terminal or repeat \(recording) Tj
-1 0 0 1 50 320 Tm (  earlierIndex & cycle\), supports adverse findings, and enforces immutability.) Tj
-1 0 0 1 50 306 Tm (- Forked Rehearsal: findEarliestCommonRegister\(\) computes earliest common state.) Tj
-1 0 0 1 50 292 Tm (- OR-Set Annotations \(src/mail.ts\): Keyed by \(version, trimmed text\), unique add) Tj
-1 0 0 1 50 278 Tm (  tags, actor attribution, set-union merge, 60-op 3-replica convergence tested.) Tj
-1 0 0 1 50 264 Tm (- Frontend \(web/main.jsx, web/queue.js, web/sw.js, web/worker.js\): React,) Tj
-1 0 0 1 50 250 Tm (  Redux, HashRouter \(/register, /editor, /laboratory, /margins, /journal,) Tj
-1 0 0 1 50 236 Tm (  /appeal\), shareable URLs, keyboard-operable table, Split Docket, printable) Tj
-1 0 0 1 50 222 Tm (  ruling \(<= 150 words\), IndexedDB queue, Service Worker, and Web Worker.) Tj
-1 0 0 1 50 208 Tm () Tj
-1 0 0 1 50 194 Tm (4. PART C: THE POSTAL SERVICE & PRINTING PRESS \(45 MARKS\)) Tj
-1 0 0 1 50 180 Tm (- Modular NestJS API \(src/main.ts\): Auth, CharterAndAnalysis, HearingAndMargins.) Tj
-1 0 0 1 50 166 Tm (  OpenAPI 3.0.3 contract in ops/openapi.yaml.) Tj
-1 0 0 1 50 152 Tm (- Auth & Sessions: Short-lived JWT \(15m\) + rotating refreshToken in) Tj
-1 0 0 1 50 138 Tm (  SessionRecord + POST /logout revocation + log redaction.) Tj
-1 0 0 1 50 124 Tm (- Transactional Outbox & Locking \(src/store.ts\): Single transaction for Hearing,) Tj
-1 0 0 1 50 110 Tm (  Decision, and Dispatch; pg_advisory_xact_lock + pessimistic_write +) Tj
-1 0 0 1 50 96 Tm (  lock_timeout; canonical idempotency equality including observed version.) Tj
-1 0 0 1 50 82 Tm (- Printing Press Worker \(src/worker.ts\): Redis Streams consumer group, XAUTOCLAIM) Tj
+1 0 0 1 50 698 Tm (1. OVERVIEW & REPOSITORY) Tj
+1 0 0 1 50 684 Tm (Implemented the Office of Tomorrow \(Postmark\) full-stack application.) Tj
+1 0 0 1 50 670 Tm (Private GitHub repository: https://github.com/abdullahadnan670/finalss) Tj
+1 0 0 1 50 656 Tm (All code passes Prettier formatting, TypeScript strict checks, Vite build,) Tj
+1 0 0 1 50 642 Tm (and 42 automated tests in tests/office.test.cjs.) Tj
+1 0 0 1 50 628 Tm () Tj
+1 0 0 1 50 614 Tm (2. PART A: THE LAW OF CORRESPONDENCE \(40 MARKS\)) Tj
+1 0 0 1 50 600 Tm (- Charter Parser & Diagnostics \(src/logic.ts\): Validates 2-12 letters \(TRUE) Tj
+1 0 0 1 50 586 Tm (  reserved\), up to 24 rules, 1-4 starts, 0-8 permits. Startup charter) Tj
+1 0 0 1 50 572 Tm (  validation runs on boot. Diagnostics report ruleNumber and charPos.) Tj
+1 0 0 1 50 558 Tm (- Canonical Export: canonicalizeCharter\(\) sorts rule & permit IDs in ASCII) Tj
+1 0 0 1 50 544 Tm (  order while retaining original letter declaration order.) Tj
+1 0 0 1 50 530 Tm (- Dependency Graph & SCCs: buildDependencyGraph\(\) computes Tarjan SCCs) Tj
+1 0 0 1 50 516 Tm (  including singleton self-references, preserving source locations.) Tj
+1 0 0 1 50 502 Tm (- Two Kinds of Truth: catalogueForCharter\(\), origin\(\), and classifyTruth\(\)) Tj
+1 0 0 1 50 488 Tm (  distinguish Captain's fixed registers from Printer's grounded derivations.) Tj
+1 0 0 1 50 474 Tm (  * data/quay.json: Unique grounded \(2 fixed: 10000010, 11101101; 1 grounded\).) Tj
+1 0 0 1 50 460 Tm (  * data/mirror.json: No fixed register \(0 fixed, 0 grounded\).) Tj
+1 0 0 1 50 446 Tm (- Minimum Supports & Circular Sets: minimumSupport\(\) and minimumCircularSet\(\)) Tj
+1 0 0 1 50 432 Tm (  find exact minimal witnesses with ASCII tie-breaking.) Tj
+1 0 0 1 50 418 Tm (- Independent Reader \(src/checker.ts, scripts/checker.cjs\): Standalone CLI) Tj
+1 0 0 1 50 404 Tm (  and module that validates support & circular claims without importing) Tj
+1 0 0 1 50 390 Tm (  src/logic.ts, identifying the first rejected statement by location.) Tj
+1 0 0 1 50 376 Tm (- Order of Delivery & Mayor's Sealed Pouch: exploreForCharter\(\) computes) Tj
+1 0 0 1 50 362 Tm (  exhaustive state graphs, termination ranks, and shortest witnesses \(breach,) Tj
+1 0 0 1 50 348 Tm (  unacceptable terminal, cycle\). planForCharter\(\) finds optimal permit sets) Tj
+1 0 0 1 50 334 Tm (  under single-permit loss with competitor bounds and runtime/memory metrics.) Tj
+1 0 0 1 50 320 Tm (- Exhibits A1 & A2: buildCorrespondenceTable\(\) compares rule-order vs) Tj
+1 0 0 1 50 306 Tm (  letter-swap transformations; exploreBounded\(\) runs a 4-delivery limit) Tj
+1 0 0 1 50 292 Tm (  experiment while preserving the unlimited ruling \(exports/evidence.json\).) Tj
+1 0 0 1 50 278 Tm () Tj
+1 0 0 1 50 264 Tm (3. PART B: THE PUBLIC HEARING & DISCONNECTED DESKS \(35 MARKS\)) Tj
+1 0 0 1 50 250 Tm (- Hearing Service \(src/hearing.ts\): Enforces clerk/inspector/judge roles,) Tj
+1 0 0 1 50 236 Tm (  pins the charter object and charterRevision hash per hearing at opening,) Tj
+1 0 0 1 50 222 Tm (  seals on terminal or CURRENT-word repeat \(recording earlierIndex & cycle\),) Tj
+1 0 0 1 50 208 Tm (  supports adverse findings, and enforces published immutability.) Tj
+1 0 0 1 50 194 Tm (- Forked Rehearsal: findEarliestCommonRegister\(\) computes earliest common) Tj
+1 0 0 1 50 180 Tm (  state minimizing total path distance then bit-word ASCII order.) Tj
+1 0 0 1 50 166 Tm (- OR-Set Annotations \(src/mail.ts\): Keyed by \(version, trimmed text\),) Tj
+1 0 0 1 50 152 Tm (  unique add tags, actor attribution, set-union merge, verified with a) Tj
+1 0 0 1 50 138 Tm (  60-operation 3-replica convergence test \(commutativity/associativity/idemp\).) Tj
+1 0 0 1 50 124 Tm (- Frontend \(web/main.jsx, web/queue.js, web/sw.js, web/worker.js\): React,) Tj
+1 0 0 1 50 110 Tm (  Redux, HashRouter \(/register, /editor, /laboratory, /margins, /journal,) Tj
+1 0 0 1 50 96 Tm (  /appeal\), shareable URLs, keyboard-operable SVG state graph + equivalent) Tj
+1 0 0 1 50 82 Tm (  table, SSE live feed subscription with pinned newer-decision counter,) Tj
 ET
 endstream
 endobj
@@ -68,21 +68,37 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
 endobj
 6 0 obj
-<< /Length 800 >>
+<< /Length 2274 >>
 stream
 BT
 /F1 10 Tf
-1 0 0 1 50 740 Tm (  recovery, retry limit + quarantine, idempotent Bulletin by hearing:version,) Tj
-1 0 0 1 50 726 Tm (  and PermitJob lease + increasing fencingToken.) Tj
-1 0 0 1 50 712 Tm (- Migrations & Reconciliation: ops/migrations/001_initial_and_upgrade.sql and) Tj
-1 0 0 1 50 698 Tm (  GET /api/hearing/:id/reconcile.) Tj
-1 0 0 1 50 684 Tm () Tj
-1 0 0 1 50 670 Tm (5. VERIFICATION & EVIDENCE) Tj
-1 0 0 1 50 656 Tm (- npm run check \(prettier + tsc --noEmit\): PASSED) Tj
-1 0 0 1 50 642 Tm (- npm run build \(tsc + vite build\): PASSED) Tj
-1 0 0 1 50 628 Tm (- npm test \(38 automated test cases\): ALL 38 PASSED) Tj
-1 0 0 1 50 614 Tm (- Evidence generated: exports/evidence.json, docs/ADRs.md, docs/OPERATING_GUIDE.md,) Tj
-1 0 0 1 50 600 Tm (  docs/ENGINEERING_RECORD.md.) Tj
+1 0 0 1 50 740 Tm (  Split Docket, printable ruling \(<= 150 words\), Web Worker preview with) Tj
+1 0 0 1 50 726 Tm (  requestId cancellation, IndexedDB queue, and Service Worker.) Tj
+1 0 0 1 50 712 Tm () Tj
+1 0 0 1 50 698 Tm (4. PART C: THE POSTAL SERVICE & PRINTING PRESS \(45 MARKS\)) Tj
+1 0 0 1 50 684 Tm (- Modular NestJS API \(src/main.ts\): Auth, CharterAndAnalysis, HearingAndMargins.) Tj
+1 0 0 1 50 670 Tm (  OpenAPI 3.0.3 contract in ops/openapi.yaml.) Tj
+1 0 0 1 50 656 Tm (- Auth & Sessions: Short-lived JWT \(15m\) + rotating refreshToken in) Tj
+1 0 0 1 50 642 Tm (  SessionRecord \(tested under concurrent renewal race\) + /logout revocation.) Tj
+1 0 0 1 50 628 Tm (- Transactional Outbox & Locking \(src/store.ts\): Single transaction for) Tj
+1 0 0 1 50 614 Tm (  Hearing, Decision, and Dispatch; pg_advisory_xact_lock + pessimistic_write) Tj
+1 0 0 1 50 600 Tm (  + lock_timeout; canonical idempotency equality including observed version.) Tj
+1 0 0 1 50 586 Tm (- Printing Press Worker \(src/worker.ts\): Uses snapshot-pinned charter,) Tj
+1 0 0 1 50 572 Tm (  Redis Streams consumer group, XAUTOCLAIM recovery, retry limit +) Tj
+1 0 0 1 50 558 Tm (  quarantine, idempotent Bulletin by uid, and PermitJob fencingToken.) Tj
+1 0 0 1 50 544 Tm (- Migrations, Query Plan & Reconciliation: ops/migrations/001_initial_and_) Tj
+1 0 0 1 50 530 Tm (  upgrade.sql, 10,000-row synthetic journal EXPLAIN QUERY PLAN test, and) Tj
+1 0 0 1 50 516 Tm (  GET /api/hearing/:id/reconcile.) Tj
+1 0 0 1 50 502 Tm () Tj
+1 0 0 1 50 488 Tm (5. VERIFICATION & ENVIRONMENT NOTES) Tj
+1 0 0 1 50 474 Tm (- npm run check \(prettier + tsc --noEmit\): PASSED) Tj
+1 0 0 1 50 460 Tm (- npm run build \(tsc + vite build\): PASSED) Tj
+1 0 0 1 50 446 Tm (- npm test: 42 / 42 PASSED) Tj
+1 0 0 1 50 432 Tm (- Environment Note: Docker Desktop could not be installed on the lab PC) Tj
+1 0 0 1 50 418 Tm (  because Windows 'Virtual Machine Platform' requires Administrator rights.) Tj
+1 0 0 1 50 404 Tm (  All Docker Compose, NGINX, PostgreSQL, Redis, Prometheus, Grafana, and CI) Tj
+1 0 0 1 50 390 Tm (  definitions are included and verified structurally; local execution runs) Tj
+1 0 0 1 50 376 Tm (  against SQL.js with full API integration tests. See docs/KNOWN_LIMITATIONS.md.) Tj
 ET
 endstream
 endobj
@@ -96,11 +112,11 @@ xref
 0000000058 00000 n 
 0000000121 00000 n 
 0000000191 00000 n 
-0000004534 00000 n 
-0000004660 00000 n 
-0000005511 00000 n 
+0000004557 00000 n 
+0000004683 00000 n 
+0000007009 00000 n 
 trailer
 << /Size 8 /Root 1 0 R >>
 startxref
-5637
+7135
 %%EOF

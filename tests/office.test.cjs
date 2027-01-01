@@ -27,6 +27,8 @@ const {
   classifyTruth,
   analyseForCharter,
   planForCharter,
+  buildCorrespondenceTable,
+  exploreBounded,
   charter,
   CharterDiagnosticError,
 } = require("../dist/logic");
@@ -672,4 +674,69 @@ test("39 seal requires CURRENT word to repeat, and hearing keeps pinned charter"
   );
   assert.equal(sealed.phase, "Sealed");
   assert.equal(sealed.repeatInfo.earlierIndex, 0);
+});
+
+test("40 exhibit A1 correspondence table compares rule swap vs letter swap", () => {
+  const ruleSwap = {
+    ...quay,
+    rules: [quay.rules[1], quay.rules[0], ...quay.rules.slice(2)],
+  };
+  const letterSwap = {
+    ...quay,
+    letters: [quay.letters[1], quay.letters[0], ...quay.letters.slice(2)],
+  };
+  const t1 = buildCorrespondenceTable(quay, ruleSwap);
+  assert.equal(t1.sameLetterOrder, true);
+  assert.equal(t1.allMatchByLetterName, true);
+  const t2 = buildCorrespondenceTable(quay, letterSwap);
+  assert.equal(t2.sameLetterOrder, false);
+  assert.equal(t2.allMatchByLetterName, true);
+});
+
+test("41 exhibit A2 bounded 4-delivery experiment preserves unlimited ruling", () => {
+  const a2 = {
+    title: "Exhibit A2",
+    letters: ["A", "B", "C"],
+    rules: ["R1: A <- !B", "R2: B <- A", "R3: C <- A & !B"],
+    starts: [[]],
+    required: ["C"],
+    forbidden: [],
+    alarm: ["A", "B"],
+    permits: [],
+  };
+  const res = exploreBounded([], compileForCharter(a2, []), a2, 4);
+  assert.equal(res.maxDeliveries, 4);
+  assert.equal(res.unlimitedRuling.cycle, true);
+  assert.ok(res.boundedResult.cyclesDetectedWithinLimit.length > 0);
+});
+
+test("42 10,000 synthetic journal entries query plan uses composite index", async () => {
+  await withApi(async () => {
+    const { Decision } = require("../dist/store");
+    const rows = [];
+    for (let i = 1; i <= 10000; i++) {
+      rows.push({
+        hearing: `h-${i % 100}`,
+        version: Math.floor((i - 1) / 100) + 1,
+        actor: "clerk",
+        key: `k-${i}`,
+        command: { key: `k-${i}`, version: 0, action: "open", start: 0 },
+        snapshot: opening(),
+        at: "2027-01-01T00:00:00.000Z",
+      });
+    }
+    await db.transaction(async (m) => {
+      for (let i = 0; i < rows.length; i += 100) {
+        await m.getRepository(Decision).insert(rows.slice(i, i + 100));
+      }
+    });
+    const plan = await db.query(
+      "EXPLAIN QUERY PLAN SELECT * FROM decision WHERE hearing = 'h-42' ORDER BY version ASC",
+    );
+    const planText = JSON.stringify(plan);
+    assert.ok(
+      planText.includes("INDEX") || planText.includes("SEARCH"),
+      `Expected index search in query plan: ${planText}`,
+    );
+  });
 });

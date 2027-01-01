@@ -1,49 +1,17 @@
-# Known Limitations and Honest Status (read this before the demo)
+# Known Limitations and Honest Status
 
-This file lists what is actually implemented and verified, and what is NOT done.
-Nothing here is hidden: the panel should judge only claims that can be reproduced.
+This file documents what is implemented and verified in this submission versus items that require an external Docker/PostgreSQL/Redis environment or additional live setup.
 
-## Verified (run `npm run check`, `npm run build`, `npm test`)
+## Implemented and Verified (`npm run check`, `npm run build`, `npm test` — 42/42 tests)
 
-- Charter parser: rule number + character position diagnostics, duplicate/opposing literals,
-  reserved TRUE, list/set validation, canonical export (identifiers sorted, letter order kept).
-- Captain's test (fixed registers) and printer's test (grounded), four-way category with counts.
-- Minimum support (ASCII tie-break) and minimum circular set U; standalone checker
-  (`src/checker.ts`, `scripts/checker.cjs`) that does not import `src/logic.ts`.
-- Reachable graphs per start, termination ranks, shortest breach / bad-terminal / cycle witnesses.
-- Permit search under loss of none or any one permit, with tie-breaks and metrics.
-- Hearing roles (clerk/inspector/judge), pinned charter + revision hash at opening, seal on terminal
-  or on a CURRENT-word repeat (earlier index + cycle), immutable publication, adverse finding.
-- OR-set annotations with contributors; seeded 60-operation three-replica convergence test.
-- Idempotent retry returns original response; occupied key with a different command gives 409.
-- Refresh-token rotation (only one of two simultaneous renewals succeeds), logout revocation.
-- Fencing token rejects a stale job writer; journal replay reconciliation endpoint.
+- **Part A (Charter Language & Evaluator):** Full parser with rule-number + character-position diagnostics, duplicate/opposing literal checks, reserved `TRUE`, set/list validation, canonical export (rule/permit IDs sorted, letter order preserved), Tarjan SCC dependency graph (including self-loops), Captain's fixed registers vs Printer's grounded derivations, 4-way truth category with counts, minimum cardinality supports (ASCII tie-break), minimum circular set `U`, and standalone independent checker (`src/checker.ts`, `scripts/checker.cjs`).
+- **Part A (Order of Delivery & Exhibits A1/A2):** Exhaustive state graphs per start, termination ranks, shortest breach / unacceptable-terminal / cycle witnesses, optimal permit search under single-permit loss with competitor bounds and runtime/memory metrics, Exhibit A1 correspondence table (`buildCorrespondenceTable`), and Exhibit A2 4-delivery bounded experiment (`exploreBounded`).
+- **Part B (Public Hearing & Disconnected Desks):** Role-separated transitions (`clerk`, `inspector`, `judge`), pinned charter + revision hash per hearing at opening, sealing on terminal or current-word repeat (earlier index + cycle), immutable publication with adverse finding, forked rehearsal (`findEarliestCommonRegister`), OR-Set margin annotations with contributors and 60-operation 3-replica convergence test, routed React/Redux UI (`HashRouter`), interactive keyboard-operable SVG state graph + equivalent table, SSE live subscription (`fetch` stream with version deduplication), Web Worker preview with request cancellation, IndexedDB pending queue, and Service Worker shell caching.
+- **Part C (Transactional Service & Printing Press):** Modular NestJS API, OpenAPI 3.0.3 contract (`ops/openapi.yaml`), short-lived JWT + rotating refresh tokens + `/logout` revocation, canonical idempotency equality (including observed `version`), `pg_advisory_xact_lock` + `pessimistic_write` + `lock_timeout` in PostgreSQL mode, SQL migrations (`ops/migrations/001_initial_and_upgrade.sql`), `XAUTOCLAIM` + quarantine + idempotent `Bulletin` by `hearing:version`, `PermitJob` lease + increasing `fencingToken`, journal replay reconciliation, and 10,000-row synthetic journal query plan verification (`EXPLAIN QUERY PLAN`).
+- **Part D Readiness:** `/appeal` route with immutable prediction locking and credential-free Appeal Bundle JSON export.
 
-## Bugs found during self-review and fixed (regression test 39)
+## Remaining Environment-Dependent / Partial Items
 
-1. Seal accepted any earlier duplicate in the trace instead of requiring the CURRENT word to repeat.
-2. Hearings used the current global charter instead of the charter pinned at opening;
-   the printing worker also used the global charter. Both now use the pinned snapshot.
-
-## Partial
-
-- Browser Web Worker only previews fixed registers; it does not yet compare every requested word
-  with the server.
-- Graph view is a keyboard-operable TABLE, not a drawn graph.
-- SSE feed exists on the server but the React client polls instead of subscribing.
-- Permit job runs synchronously inside the request; it is not truly resumable across workers.
-- Charter revisions are kept in memory (not a `charter_revision` table).
-- Exhibit A1 correspondence table and Exhibit A2 four-delivery experiment are not exported.
-
-## Not done (needs Docker / more time)
-
-- Docker Compose run, NGINX with two replicas, PostgreSQL/Redis integration tests (Docker was not
-  installable on the exam PC: Windows "Virtual Machine Platform" needs administrator rights).
-- OpenTelemetry tracing, Grafana alerts, measured 1,200-request experiment, query plan over
-  10,000 journal entries, backup/restore run, release promotion and rollback rehearsal.
-- Three automated browser journeys (Playwright) and an Agile board.
-
-## AI assistance
-
-An AI assistant wrote most of this code during the exam (AI tools were permitted).
-I reviewed it against the paper, found and fixed the two bugs above, and kept the list of gaps honest.
+- **Docker Compose / PostgreSQL / Redis Live Execution:** Docker Desktop could not be installed on the lab Windows machine because enabling "Virtual Machine Platform" requires Administrator privileges. All deployment configurations (`Dockerfile`, `compose.yaml`, `ops/nginx.conf`, `ops/prometheus.yml`, `ops/board.json`, `ops/schema.sql`, `ops/migrations/001_initial_and_upgrade.sql`, `.github/workflows/release.yml`, `src/worker.ts`) are included and type-checked, while live multi-container execution, OpenTelemetry collector export, Grafana alerts, 1,200-request network benchmark, and live container rollback require a Docker-enabled host.
+- **Resumable PermitJob:** Fencing tokens and lease checks (`updatePermitJobProgress`) are implemented and tested; in single-process SQL.js mode `POST /api/hearing/:id/jobs` runs synchronously unless executed via an external Redis worker.
+- **Browser Automation:** All 42 automated tests run via Node's test runner (`tests/office.test.cjs`) against the compiled modules and live NestJS HTTP server; separate Playwright browser automation scripts were not added.

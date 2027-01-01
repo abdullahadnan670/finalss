@@ -8,6 +8,8 @@ const {
   minimumSupport,
   minimumCircularSet,
   decodeFor,
+  buildCorrespondenceTable,
+  exploreBounded,
 } = require("../dist/logic");
 const { verifyClaim } = require("../dist/checker");
 const { opening, decide } = require("../dist/hearing");
@@ -24,6 +26,38 @@ const quayAnalysis = analyseForCharter(quay);
 const quayPlan = planForCharter(quay);
 const mirrorAnalysis = analyseForCharter(mirror);
 const mirrorPlan = planForCharter(mirror);
+
+// Exhibit A1: Rule order swap vs Letter declaration swap correspondence table
+const quayRuleSwap = {
+  ...quay,
+  rules: [quay.rules[1], quay.rules[0], ...quay.rules.slice(2)],
+};
+const quayLetterSwap = {
+  ...quay,
+  letters: [quay.letters[1], quay.letters[0], ...quay.letters.slice(2)],
+};
+const exhibitA1 = {
+  ruleSwapCorrespondence: buildCorrespondenceTable(quay, quayRuleSwap),
+  letterSwapCorrespondence: buildCorrespondenceTable(quay, quayLetterSwap),
+};
+
+// Exhibit A2: <= 6 letters charter with finite grounded path + infinite run, and 4-delivery limit
+const a2Charter = {
+  title: "Exhibit A2: The Clerk Who Never Finishes",
+  letters: ["A", "B", "C"],
+  rules: ["R1: A <- !B", "R2: B <- A", "R3: C <- A & !B"],
+  starts: [[]],
+  required: ["C"],
+  forbidden: [],
+  alarm: ["A", "B"],
+  permits: [],
+};
+const exhibitA2 = exploreBounded(
+  a2Charter.starts[0],
+  compileForCharter(a2Charter, []),
+  a2Charter,
+  4,
+);
 
 // Independent checker verification on quay grounded & ungrounded words
 const quayRules = compileForCharter(quay, []);
@@ -106,6 +140,8 @@ const evidence = {
     truth: mirrorAnalysis.truth,
     plan: mirrorPlan,
   },
+  exhibitA1,
+  exhibitA2,
   hearings: {
     morningOnQuay: morningRun,
     eveningOnMirror: eveningRun,

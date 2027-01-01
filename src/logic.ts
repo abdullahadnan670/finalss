@@ -1609,5 +1609,162 @@ export function plan() {
   return planForCharter(charter).topQualifying;
 }
 
+/**
+ * Exhibit A1: Correspondence table comparing two charters (e.g. rule-reordered vs letter-swapped).
+ * Identifies when raw bit words suffice vs when letter-name translation is required.
+ */
+export function buildCorrespondenceTable(c1: Charter, c2: Charter) {
+  const rules1 = compileForCharter(c1, []);
+  const rules2 = compileForCharter(c2, []);
+  const sameLetterOrder =
+    c1.letters.length === c2.letters.length &&
+    c1.letters.every((l, i) => l === c2.letters[i]);
+
+  const limit = Math.min(2 ** c1.letters.length, 64);
+  const rows: {
+    presentLetters: string[];
+    bitsA: string;
+    requestedA: string;
+    bitsB: string;
+    requestedB: string;
+    rawMatch: boolean;
+    translatedMatch: boolean;
+  }[] = [];
+
+  for (let i = 0; i < limit; i++) {
+    const bitsA = i.toString(2).padStart(c1.letters.length, "0");
+    const present = decodeFor(bitsA, c1.letters);
+    const evA = evaluateRegister(present, rules1, c1.letters);
+    const bitsB = keyFor(present, c2.letters);
+    const evB = evaluateRegister(present, rules2, c2.letters);
+    const reqSetA = new Set(evA.requestedLetters);
+    const reqSetB = new Set(evB.requestedLetters);
+    const translatedMatch =
+      reqSetA.size === reqSetB.size &&
+      [...reqSetA].every((x) => reqSetB.has(x));
+
+    rows.push({
+      presentLetters: present,
+      bitsA,
+      requestedA: evA.requestedBits,
+      bitsB,
+      requestedB: evB.requestedBits,
+      rawMatch: evA.requestedBits === evB.requestedBits && bitsA === bitsB,
+      translatedMatch,
+    });
+  }
+
+  return {
+    sameLetterOrder,
+    comparisonMode: sameLetterOrder
+      ? "Raw bit words valid (rule order has no legal effect)"
+      : "Letter-name translation required (letter declaration positions differ)",
+    rowsChecked: rows.length,
+    allMatchByLetterName: rows.every((r) => r.translatedMatch),
+    rows: rows.slice(0, 16),
+  };
+}
+
+/**
+ * Exhibit A2: Depth-limited private experiment (default maxDeliveries = 4).
+ * Distinguishes runs still in progress at the limit from runs proved infinite,
+ * while preserving the unlimited ruling beside the bounded result.
+ */
+export function exploreBounded(
+  start: string[],
+  rules: Rule[],
+  c: Charter = charter,
+  maxDeliveries = 4,
+) {
+  const unlimited = exploreForCharter(start, rules, c);
+  const startBits = keyFor(start, c.letters);
+
+  type Node = {
+    state: string;
+    depth: number;
+    path: string[];
+    letters: string[];
+  };
+  const q: Node[] = [
+    { state: startBits, depth: 0, path: [startBits], letters: [] },
+  ];
+  const terminatedWithinLimit: {
+    state: string;
+    depth: number;
+    letters: string[];
+  }[] = [];
+  const inProgressAtLimit: {
+    state: string;
+    depth: number;
+    letters: string[];
+    enabledNext: string[];
+  }[] = [];
+  const cyclesDetectedWithinLimit: {
+    state: string;
+    depth: number;
+    letters: string[];
+  }[] = [];
+
+  while (q.length) {
+    const cur = q.shift()!;
+    const a = decodeFor(cur.state, c.letters);
+    const en = enabled(a, rules, c.letters).sort();
+    if (en.length === 0) {
+      terminatedWithinLimit.push({
+        state: cur.state,
+        depth: cur.depth,
+        letters: cur.letters,
+      });
+      continue;
+    }
+    if (cur.depth >= maxDeliveries) {
+      inProgressAtLimit.push({
+        state: cur.state,
+        depth: cur.depth,
+        letters: cur.letters,
+        enabledNext: en,
+      });
+      continue;
+    }
+    for (const l of en) {
+      const nextBits = keyFor(flip(a, l, c.letters), c.letters);
+      if (cur.path.includes(nextBits)) {
+        cyclesDetectedWithinLimit.push({
+          state: nextBits,
+          depth: cur.depth + 1,
+          letters: [...cur.letters, l],
+        });
+      } else {
+        q.push({
+          state: nextBits,
+          depth: cur.depth + 1,
+          path: [...cur.path, nextBits],
+          letters: [...cur.letters, l],
+        });
+      }
+    }
+  }
+
+  return {
+    maxDeliveries,
+    boundedResult: {
+      terminatedWithinLimit,
+      inProgressAtLimit,
+      cyclesDetectedWithinLimit,
+      summary:
+        cyclesDetectedWithinLimit.length > 0
+          ? "Proved infinite within limit and also observed runs still in progress"
+          : inProgressAtLimit.length > 0
+            ? "Runs still in progress at delivery limit (not proved infinite by depth limit alone)"
+            : "All runs terminated within delivery limit",
+    },
+    unlimitedRuling: {
+      accepted: unlimited.accepted,
+      cycle: unlimited.cycle,
+      witnesses: unlimited.witnesses,
+    },
+  };
+}
+
 // Validate the startup charter so an invalid CHARTER_FILE fails fast with a diagnostic.
 validateCharter(charter);

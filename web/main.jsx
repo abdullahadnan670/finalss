@@ -252,20 +252,51 @@ function Office() {
       await loadQueue();
       await refresh();
     });
-    const timer = setInterval(() => {
-      if (at === "") {
-        refresh().catch(() => {});
-      } else {
-        api(path + "/events")
-          .then((ev) => {
-            const latest = ev.at(-1)?.version ?? 0;
-            const pinned = Number(at);
-            if (latest > pinned) setNewerCount(latest - pinned);
-          })
-          .catch(() => {});
+    const controller = new AbortController();
+    let lastApplied = s?.version ?? 0;
+
+    async function subscribeSse() {
+      try {
+        const res = await fetch(`/${path}/feed?after=${lastApplied}`, {
+          headers: { Authorization: "Bearer " + token },
+          signal: controller.signal,
+        });
+        if (!res.ok || !res.body) return;
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = "";
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const lines = buf.split(/\r?\n/);
+          buf = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            try {
+              const ev = JSON.parse(line.slice(5).trim());
+              if (typeof ev.version !== "number" || ev.version <= lastApplied) {
+                continue; // ignore duplicates / out-of-order
+              }
+              lastApplied = ev.version;
+              if (at === "") {
+                refresh().catch(() => {});
+              } else {
+                const pinned = Number(at);
+                if (ev.version > pinned) setNewerCount(ev.version - pinned);
+              }
+            } catch {
+              // ignore heartbeat/parse glitches
+            }
+          }
+        }
+      } catch {
+        // aborted or offline
       }
-    }, 3000);
-    return () => clearInterval(timer);
+    }
+
+    void subscribeSse();
+    return () => controller.abort();
   }, [token, at, id]);
 
   useEffect(() => {
@@ -787,6 +818,133 @@ function Office() {
                     {result.truth.fixedCount}, Grounded:{" "}
                     {result.truth.groundedCount})
                   </h2>
+                  <h3>State Graph (Keyboard-Operable SVG)</h3>
+                  {(() => {
+                    const states = result.runs[0]?.states || [];
+                    const edges = result.runs[0]?.edges || [];
+                    const cols = Math.max(1, Math.min(4, states.length));
+                    const pos = new Map(
+                      states.map((st, idx) => [
+                        st,
+                        {
+                          x: 90 + (idx % cols) * 190,
+                          y: 55 + Math.floor(idx / cols) * 110,
+                        },
+                      ]),
+                    );
+                    const h = Math.max(
+                      140,
+                      Math.ceil(states.length / cols) * 110 + 30,
+                    );
+                    return (
+                      <svg
+                        viewBox={`0 0 820 ${h}`}
+                        style={{
+                          width: "100%",
+                          maxWidth: "820px",
+                          background: "#f8fafc",
+                          border: "1px solid #cbd5e1",
+                          borderRadius: "8px",
+                          marginBottom: "1rem",
+                        }}
+                        role="img"
+                        aria-label="Reachable state graph"
+                      >
+                        <defs>
+                          <marker
+                            id="arrow"
+                            viewBox="0 0 10 10"
+                            refX="9"
+                            refY="5"
+                            markerWidth="6"
+                            markerHeight="6"
+                            orient="auto-start-reverse"
+                          >
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+                          </marker>
+                        </defs>
+                        {edges.map((e, i) => {
+                          const p1 = pos.get(e.from);
+                          const p2 = pos.get(e.to);
+                          if (!p1 || !p2) return null;
+                          const mx = (p1.x + p2.x) / 2;
+                          const my = (p1.y + p2.y) / 2 - 8;
+                          return (
+                            <g key={i}>
+                              <line
+                                x1={p1.x}
+                                y1={p1.y}
+                                x2={p2.x}
+                                y2={p2.y}
+                                stroke="#64748b"
+                                strokeWidth="1.5"
+                                markerEnd="url(#arrow)"
+                              />
+                              <text
+                                x={mx}
+                                y={my}
+                                fontSize="11"
+                                fill="#1e293b"
+                                fontWeight="600"
+                              >
+                                {e.letter}
+                              </text>
+                            </g>
+                          );
+                        })}
+                        {states.map((st) => {
+                          const p = pos.get(st);
+                          const isSel = selectedState === st;
+                          const isAlarm = result.runs[0]?.alarms.includes(st);
+                          const isTerm = result.runs[0]?.terminal.includes(st);
+                          return (
+                            <g
+                              key={st}
+                              role="button"
+                              tabIndex={0}
+                              aria-label={`State ${st}`}
+                              onClick={() => setSelectedState(st)}
+                              onKeyDown={(ev) => {
+                                if (ev.key === "Enter" || ev.key === " ") {
+                                  ev.preventDefault();
+                                  setSelectedState(st);
+                                }
+                              }}
+                              style={{ cursor: "pointer" }}
+                            >
+                              <rect
+                                x={p.x - 58}
+                                y={p.y - 22}
+                                width="116"
+                                height="44"
+                                rx="8"
+                                fill={
+                                  isAlarm
+                                    ? "#fee2e2"
+                                    : isTerm
+                                      ? "#dcfce7"
+                                      : "#ffffff"
+                                }
+                                stroke={isSel ? "#b91c1c" : "#1e293b"}
+                                strokeWidth={isSel ? "3" : "1.5"}
+                              />
+                              <text
+                                x={p.x}
+                                y={p.y + 4}
+                                textAnchor="middle"
+                                fontSize="12"
+                                fontFamily="monospace"
+                                fontWeight="700"
+                                fill="#0f172a"
+                              >
+                                {st}
+                              </text>
+                            </g>
+                          );
+                        })}
+                      </svg>
+                    );
+                  })()}
                   <h3>Equivalent State Table (Keyboard Operable)</h3>
                   <table>
                     <thead>
