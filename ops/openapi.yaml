@@ -1,0 +1,183 @@
+openapi: 3.0.3
+info:
+  title: Postmark Tribunal API
+  version: 1.0.0
+  description: Office of Tomorrow — Temporal correspondence tribunal API
+servers:
+  - url: http://127.0.0.1:3000
+  - url: http://127.0.0.1:8080
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    LoginRequest:
+      type: object
+      required: [name, password]
+      properties:
+        name: { type: string, enum: [clerk, inspector, judge] }
+        password: { type: string, minLength: 8, maxLength: 120 }
+    CommandRequest:
+      type: object
+      required: [key, version, action]
+      properties:
+        key: { type: string, pattern: '^[A-Za-z0-9_-]{1,80}$' }
+        version: { type: integer, minimum: 0 }
+        action: { type: string, enum: [open, deliver, seal, publish] }
+        start: { type: integer, minimum: 0 }
+        letter: { type: string }
+        adverse: { type: boolean }
+        findingNote: { type: string, maxLength: 300 }
+    NoteRequest:
+      type: object
+      required: [tag, version, text, op, seen]
+      properties:
+        tag: { type: string, pattern: '^[a-zA-Z0-9_-]{1,64}$' }
+        version: { type: integer, minimum: 0 }
+        text: { type: string, minLength: 1, maxLength: 90 }
+        op: { type: string, enum: [add, remove] }
+        seen: { type: array, items: { type: string } }
+paths:
+  /health:
+    get:
+      summary: Service health check
+      responses:
+        '200': { description: Healthy }
+  /login:
+    post:
+      summary: Authenticate desk role
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '201': { description: Access and refresh tokens }
+        '401': { description: Invalid credentials }
+  /refresh:
+    post:
+      summary: Rotate refresh token and issue new access token
+      responses:
+        '201': { description: Rotated tokens }
+  /logout:
+    post:
+      summary: Revoke active session across replicas
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Session revoked }
+  /api/charter:
+    get:
+      summary: Retrieve active charter
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Active charter }
+    post:
+      summary: Validate and update active charter
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Charter accepted }
+        '400': { description: Validation diagnostic }
+  /api/hearing/{id}:
+    get:
+      summary: Read live or historical hearing state
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z0-9-]{1,40}$' }
+        - name: at
+          in: query
+          schema: { type: integer, minimum: 0 }
+      responses:
+        '200': { description: Hearing state }
+    post:
+      summary: Submit a role-authorised hearing decision
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommandRequest' }
+      responses:
+        '201': { description: Updated hearing state }
+        '400': { description: Invalid input }
+        '401': { description: Invalid or expired session }
+        '403': { description: Insufficient authority }
+        '409': { description: Conflict with committed record }
+  /api/hearing/{id}/events:
+    get:
+      summary: List committed journal decisions
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Journal entries }
+  /api/hearing/{id}/feed:
+    get:
+      summary: Server-Sent Events stream of hearing decisions
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: after
+          in: query
+          schema: { type: integer }
+      responses:
+        '200': { description: SSE stream }
+  /api/hearing/{id}/notes:
+    get:
+      summary: Get OR-set margin annotations
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Raw rows and visible merged annotations }
+    post:
+      summary: Submit an add or remove annotation operation
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NoteRequest' }
+      responses:
+        '201': { description: Updated annotations }
+        '409': { description: Operation tag reuse conflict }
+  /api/hearing/{id}/analysis:
+    get:
+      summary: Run full charter analysis with optional permits
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Fixed registers, truth classification, dependency graph, runs }
+  /api/hearing/{id}/check:
+    post:
+      summary: Inspect a specific register word
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Register evaluation and origin proof }
+  /api/hearing/{id}/plan:
+    get:
+      summary: Compute optimal permit sets under single-permit loss
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Top qualifying permit plans }
+  /api/hearing/{id}/bulletins:
+    get:
+      summary: List printed bulletins and contiguous prefix status
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Bulletins, highestStored, highestContiguous, oldestGap }
+  /api/hearing/{id}/jobs:
+    post:
+      summary: Submit a resumable permit search job
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Job record with fencing token }
+  /api/hearing/{id}/reconcile:
+    get:
+      summary: Replay journal and reconcile against snapshots and bulletins
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Reconciliation report }
